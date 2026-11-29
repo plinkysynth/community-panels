@@ -11,7 +11,7 @@
 @Preferred Panels: chords
 @Category: sequencer
 
-Version 0.5.2 (beta)
+Version 0.5.3 (beta)
 DER1VA by VRCVS - https://www.instagram.com/vrcvs/
 
 CREDITS
@@ -206,7 +206,7 @@ struct der1va : panel_t {
   }
   void on_setup_default_panel_state() override {
     panel_t::on_setup_default_panel_state();
-    printf("DER1VA by VRCVS v0.5.2\n");
+    printf("DER1VA by VRCVS v0.5.3\n");
     for (int p = 0; p < NP; ++p) clear_pattern(p);
     // Demo song (pattern 1; patterns 2-6 are empty). T1 chords and T3 bass FOLLOW the progression (their notes move with
     // the chord), T2 free chords (empty), T4 a free melody written on the scale. Rhythm and notes have the same length.
@@ -649,9 +649,8 @@ struct der1va : panel_t {
         if (button(1 + i, 5 + row, col, NOT_ISOLATED, help[row][i])) {
           on_sequence_lock_guard_t l;
           *val[row] = (uint8_t)i;
-          if (row == 0 && i != M_POLY) // leaving poly: keep only the lowest note of each step
-            for (int p = 0; p < NP; ++p)
-              for (int s = 0; s < S; ++s) { uint8_t m = nmask[p][t][s]; if (m) nmask[p][t][s] = (uint8_t)(m & (uint8_t)(-(int8_t)m)); }
+          if (row == 0 && i != M_POLY) // leaving poly: keep only the lowest note of each step, in this pattern only
+            for (int s = 0; s < S; ++s) { uint8_t m = nmask[cur_pat][t][s]; if (m) nmask[cur_pat][t][s] = (uint8_t)(m & (uint8_t)(-(int8_t)m)); }
         }
       }
     }
@@ -752,6 +751,7 @@ struct der1va : panel_t {
       tmode[b][t] = tmode[a][t]; ctype[b][t] = ctype[a][t]; voicing[b][t] = voicing[a][t]; follow[b][t] = follow[a][t];
       glide[b][t] = glide[a][t]; reg[b][t] = reg[a][t]; drift_on[b][t] = drift_on[a][t];
     }
+    memcpy(prog[b], prog[a], sizeof(prog[b])); prog_s[b] = prog_s[a]; prog_e[b] = prog_e[a]; // the progression is part of the scene
   }
 
   // GENERATE (PROB + a button): new values, in scale; with FOL = YES the notes then follow the chords
@@ -961,7 +961,7 @@ struct der1va : panel_t {
   void on_ui(int delta_time_us) override {
     (void)delta_time_us;
     int sp = get_scroll_page();
-    if (sp < 0) return;
+    if (sp < 0) { clear_keyboard(); return; } // system settings: release any held keyboard note
     leds_clear();
     if (sp == 1) { clear_keyboard(); ensure_song_folder(); song_page.saveload(16, true, FLAG_PICKER_ENABLE_DELETE); return; }
     if (sp > 1) { scroll_to_page(1); return; }
