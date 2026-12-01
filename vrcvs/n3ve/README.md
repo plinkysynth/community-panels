@@ -1,6 +1,6 @@
 # N3VE
 
-Generative ambient instrument for the Chords faceplate, ported from the norns script NEVE. Snow falls in the sky and plays low notes when it lands, the tears answer with a melody, and the third voice is yours, on a keyboard that always fits the chord.
+Generative ambient instrument for the Chords faceplate (also works with Blocks), ported from the norns script NEVE. Snow falls in the sky and plays low notes when it lands, the tears answer with a melody, and the third voice is yours, on a keyboard that always fits the chord.
 
 - **Chords on the top row**: tap a degree, the chord changes at the end of the bar; or let the progression run.
 - **Tap the sky** to drop flakes; **play a phrase** on the live keyboard and the tears answer it (call and response, on by default).

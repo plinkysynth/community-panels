@@ -1,6 +1,6 @@
 # QU4TTRO
 
-Four melodic tracks side by side on the Chords faceplate, plonky-style: each 8×6 sector is a set of strings a fifth apart, always in key and scale, with pressure and glide when sliding between pads. Each track has its own looper, length (1–256 steps), grid (1/2–1/32, triplets), direction and start point, so loops drift into polyrhythms.
+Four melodic tracks side by side on the Chords faceplate (also works with Blocks), plonky-style: each 8×6 sector is a set of strings a fifth apart, always in key and scale, with pressure and glide when sliding between pads. Each track has its own looper, length (1–256 steps), grid (1/2–1/32, triplets), direction and start point, so loops drift into polyrhythms.
 
 - **Live looping** like a guitar looper: tap rec, the loop starts on your first note, tap again to close it, again to overdub.
 - **Step entry** with the transport stopped: notes, chords, ties and rests (+STEP).
