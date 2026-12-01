@@ -7,7 +7,7 @@
 @Documentation: https://github.com/vrcvs/plinky12_n3ve
 @Discussion: https://github.com/vrcvs/plinky12_n3ve/issues
 @Tags: generative, ambient, harmony, midi, norns
-@Preferred Panels: chords
+@Preferred Panels: chords, blocks
 @Category: generative
 
 Version 0.2 (beta)

@@ -7,10 +7,10 @@
 @Documentation: https://github.com/vrcvs/plinky12_qu4ttro
 @Discussion: https://github.com/vrcvs/plinky12_qu4ttro/issues
 @Tags: looper, sequencer, polyrhythm, multitrack, plonky
-@Preferred Panels: chords
+@Preferred Panels: chords, blocks
 @Category: looper / sequencer
 
-Version 1.1
+Version 1.2
 QU4TTRO by VRCVS - https://www.instagram.com/vrcvs/
 Manual (IT/EN): see the QU4TTRO_by_VRCVS PDFs published with this panel.
 
@@ -36,11 +36,11 @@ QUICK REFERENCE (Chords panel; rows/columns counted from 0, top-left)
   Rows 2-13   four 8x6 sectors: T1 top-left, T2 top-right, T3 bottom-left (bass), T4 bottom-right.
               Each column is a string: the note rises going up, the next column starts a fifth higher. Pressure = velocity,
               sliding between pads without lifting = glide (with the preset's GLIDE).
-  Row 0       x0-3 select track | x4-7 mute | x8-11 play/stop per track | x12 start mode (white = step 1, yellow = resume,
-              cyan = CUE) | x13 CUE (hold + tap a pad of the track)
+  Row 0       x0-3 select track | x4-7 mute | x8-11 play/stop per track (x12-15: under the logo on Chords)
   Row 1       x0 LEN (hold + tap a pad = 1-48 steps) | x1-3 16/64/256 steps | x4-7 direction | x8-15 position
   Row 14/15   triangles: x0 octave | x1 key | x2 scale (each value has its own colour)
-  Row 14      x7 mono legato | x8 +STEP | x9 next note legato | x10 step back | x12 MIX | x13 SND | x14 PRE
+  Row 14      x5 start mode (white = step 1, yellow = resume, cyan = CUE) | x6 CUE (hold + tap a pad of the track) |
+              x7 mono legato | x8 +STEP | x9 next note legato | x10 step back | x12 MIX | x13 SND | x14 PRE
   Row 15      x5-11 grid (1/2 1/4 1/8 1/16 1/32 1/8T 1/16T) | x12 rec | x13 X erase/clear | x14 stop | x15 play
   REC         playing + empty track: armed, the loop starts on the first note; tap again = close the loop (restarts on the
               next step); on an existing loop = overdub. Stopped: step entry (+STEP = stretch held notes / add a rest).
@@ -149,7 +149,7 @@ struct qu4ttro : panel_t {
 
   void on_setup_default_panel_state() override {
     panel_t::on_setup_default_panel_state();
-    printf("QU4TTRO by VRCVS v1.1\n");
+    printf("QU4TTRO by VRCVS v1.2\n");
     memset(seq, 0, sizeof(seq));
     memset(attack, 0, sizeof(attack));
     memset(vel, 0, sizeof(vel));
@@ -446,9 +446,9 @@ struct qu4ttro : panel_t {
     }
     // start mode of the selected track: white = from step 1, yellow = resume, cyan = from the CUE
     static const uint32_t mode_col[3] = {WHITE, YELLOW, CYAN};
-    if (button(12, 0, BRIGHTEST(mode_col[start_mode[sel]]), ISOLATED, "start: from step 1 / resume / from the CUE"))
+    if (button(5, 14, BRIGHTEST(mode_col[start_mode[sel]]), ISOLATED, "start: from step 1 / resume / from the CUE"))
       start_mode[sel] = (start_mode[sel] + 1) % 3;
-    cue_held = shift_button(13, 0, CYAN, ISOLATED, "hold CUE + tap a pad of the track: start step");
+    cue_held = shift_button(6, 14, CYAN, ISOLATED, "hold CUE + tap a pad of the track: start step");
     // row 1: length, direction, playhead
     uint32_t sc = k_track_col[sel];
     // LEN: hold it and tap a pad of the selected track = length 1..48 steps. Then 16 / 32 / 64 quick buttons.
