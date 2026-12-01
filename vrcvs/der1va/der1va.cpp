@@ -8,10 +8,10 @@
 @Documentation: https://github.com/vrcvs/plinky12_der1va
 @Discussion: https://github.com/vrcvs/plinky12_der1va/issues
 @Tags: sequencer, polymetric, harmony, chords, kria
-@Preferred Panels: chords
+@Preferred Panels: chords, blocks
 @Category: sequencer
 
-Version 0.5.3 (beta)
+Version 0.6 (beta)
 DER1VA by VRCVS - https://www.instagram.com/vrcvs/
 
 CREDITS
@@ -135,6 +135,10 @@ struct der1va : panel_t {
   panel_page_t song_page;
   slider_t mix_sliders[T][4];
   bool pre_used; // PRE held for a shortcut: releasing it does not open the picker
+  // panel setting (not part of a song): which faceplate is on the Plinky. Blocks has no logo, so row 1 has 4 more pads
+  enum { FACE_CHORDS, FACE_BLOCKS };
+  uint8_t faceplate = FACE_CHORDS;
+  bool settings_loaded = false;
 
   // ---------------- UI ----------------
   uint8_t mode, sel, page;
@@ -206,7 +210,7 @@ struct der1va : panel_t {
   }
   void on_setup_default_panel_state() override {
     panel_t::on_setup_default_panel_state();
-    printf("DER1VA by VRCVS v0.5.3\n");
+    printf("DER1VA by VRCVS v0.6\n");
     for (int p = 0; p < NP; ++p) clear_pattern(p);
     // Demo song (pattern 1; patterns 2-6 are empty). T1 chords and T3 bass FOLLOW the progression (their notes move with
     // the chord), T2 free chords (empty), T4 a free melody written on the scale. Rhythm and notes have the same length.
@@ -821,6 +825,13 @@ struct der1va : panel_t {
     bool prob_h = shift_button(10, 0, get_touch_down(10, 0) ? L_MAX(DV_MOD) : L_MID(DV_MOD), NOT_ISOLATED, "PROB: hold + tap a hit = 100 / 75 / 50 / 25 % | on a page: + tap = live variation +/- 1, 2, 3 | + page = generate that page | + track = generate the track");
     if (button(11, 0, page == PG_ARM ? L_MAX(DV_ARM) : L_DIM(DV_ARM), ISOLATED, "ARM: chord progression, key, scale"))
       page = PG_ARM;
+    // Blocks faceplate only (no logo): row 1, pads 13-15 = MIX, SND and GEN of the selected track
+    if (faceplate == FACE_BLOCKS) {
+      if (button(12, 0, L_MID(DV_PAGE), ISOLATED, "MIX: the mixer")) { open_sound_area(MODE_MIX); return; }
+      if (button(13, 0, L_MID(DV_PAGE), ISOLATED, "SND: the sound editor of the selected track")) { open_sound_area(MODE_SND); return; }
+      if (button(14, 0, get_touch_down(14, 0) ? L_MAX(DV_MOD) : L_MID(DV_MOD), ISOLATED, "GEN: a new sequence for the selected track"))
+        gen_track(sel);
+    }
 
     bool skip_h = false;
     draw_bottom(skip_h);
@@ -834,6 +845,21 @@ struct der1va : panel_t {
   // =========================================================
   // SAVE / LOAD
   // =========================================================
+  int get_num_panel_settings_pages(void) override { return 1; }
+  bool on_serialise_settings(serialiser_t &s, int version) override {
+    (void)version;
+    OBJECT_BEGIN(s);
+    FIELD("faceplate", faceplate, 0u, 1u);
+    OBJECT_END(s);
+    return true;
+  }
+  // the panel settings page (right side button up from the panel): FACE = Chords / Blocks, changed with the left side buttons
+  void draw_settings_page(void) {
+    static const char *const faces[2] = {"CHORDS", "BLOCKS"};
+    int d = draw_system_style_enum_settings_page("FACE", faceplate, faces, 2);
+    if (d) { faceplate ^= 1; save_settings_to_sd(false); } // two values: either left button flips it
+  }
+
   bool on_serialise(serialiser_t &s, int version) override {
     (void)version;
     der1va &o = *this;
@@ -961,7 +987,12 @@ struct der1va : panel_t {
   void on_ui(int delta_time_us) override {
     (void)delta_time_us;
     int sp = get_scroll_page();
-    if (sp < 0) { clear_keyboard(); return; } // system settings: release any held keyboard note
+    if (!settings_loaded) { settings_loaded = true; load_settings_from_sd(false); if (faceplate > 1) faceplate = FACE_CHORDS; }
+    if (sp < 0) { // panel settings page, then the system pages: release any held keyboard note
+      clear_keyboard();
+      if (sp == -1) draw_settings_page();
+      return;
+    }
     leds_clear();
     if (sp == 1) { clear_keyboard(); ensure_song_folder(); song_page.saveload(16, true, FLAG_PICKER_ENABLE_DELETE); return; }
     if (sp > 1) { scroll_to_page(1); return; }
