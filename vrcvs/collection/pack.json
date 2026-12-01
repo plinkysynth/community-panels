@@ -1,0 +1,12 @@
+{
+  "name": "VRCVS Collection",
+  "author": "VRCVS (Filippo Rieder)",
+  "description": "Three panels for looping, sequencing and ambient music: QU4TTRO, N3VE and DER1VA, together in one firmware download.",
+  "tags": "pack, looper, sequencer, generative, ambient",
+  "preferredPanels": "chords, blocks",
+  "panels": [
+    "vrcvs/qu4ttro",
+    "vrcvs/n3ve",
+    "vrcvs/der1va"
+  ]
+}

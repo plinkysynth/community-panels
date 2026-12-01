@@ -17,6 +17,10 @@ generative music and soundscapes.
   Kria: every parameter has its own loop and speed, with harmony, drift and
   chance. On the Chords faceplate.
 
+## Collection
+
+The **[VRCVS Collection](collection/)** includes QU4TTRO, N3VE and DER1VA in one firmware download.
+
 ## Elsewhere
 
 - Instagram: [@vrcvs](https://www.instagram.com/vrcvs/)

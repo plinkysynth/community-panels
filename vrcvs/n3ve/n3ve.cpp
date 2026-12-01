@@ -1256,7 +1256,7 @@ struct n3ve : panel_t {
   void on_ui(int delta_time_us) override {
     (void)delta_time_us;
     int sp = get_scroll_page();
-    if (sp < 0) return;
+    if (sp < 0) { clear_keyboard(); return; } // release held notes when entering settings
     leds_clear();
     if (sp == 1) { clear_keyboard(); ensure_song_folder(); song_page.saveload(16, true, FLAG_PICKER_ENABLE_DELETE); return; }
     if (sp > 1) { scroll_to_page(1); return; }
